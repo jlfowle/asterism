@@ -74,7 +74,7 @@ runtime secret dependency.
   - Service-specific environment variables (e.g., `CLUSTER_API_URL` for services that need it)
 - The pod template metadata must include an `annotations` map, even when it starts empty, so release metadata overlays can inject immutable release annotations without failing
 - Security context: non-root user, read-only root filesystem, no Linux capabilities
-- Istio sidecar injection enabled (via label `sidecar.istio.io/inject: "true"`)
+- Ambient enrollment supplied by the GitOps project. Services with HTTP authorization attach to the Asterism waypoint.
 
 #### 2. `service.yaml`
 - Kubernetes Service (ClusterIP) exposing the Deployment
@@ -293,5 +293,5 @@ If `git diff` shows no changes, the discovery is up to date. If changes exist, c
 - [Kustomize Documentation](https://kustomize.io/)
 - [Kubernetes Gateway API](https://gateway-api.sigs.k8s.io/)
 - [ExternalSecrets Operator](https://external-secrets.io/)
-- [Istio Injection](https://istio.io/latest/docs/setup/additional-setup/sidecar-injection/)
+- [Istio Ambient Waypoints](https://istio.io/latest/docs/ambient/usage/waypoint/)
 - [Authn/Authz rollout verification](./authn-authz-rollout-verification.md)

@@ -15,9 +15,9 @@ spec:
         app.kubernetes.io/component: opa
         app.kubernetes.io/name: asterism-opa
         app.kubernetes.io/part-of: asterism
-      annotations:
-        sidecar.istio.io/inject: "true"
+      annotations: {}
     spec:
+      serviceAccountName: asterism-opa
       containers:
         - name: opa
           image: openpolicyagent/opa:1.15.2
