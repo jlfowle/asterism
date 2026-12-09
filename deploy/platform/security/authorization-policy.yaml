@@ -20,16 +20,41 @@ spec:
 apiVersion: security.istio.io/v1
 kind: AuthorizationPolicy
 metadata:
-  name: asterism-api-via-waypoint
+  name: cluster-via-waypoint
 spec:
   selector:
-    matchExpressions:
-    - key: app.kubernetes.io/name
-      operator: In
-      values:
-      - cluster
-      - pfsense
-      - unifi
+    matchLabels:
+      app.kubernetes.io/name: cluster
+  action: ALLOW
+  rules:
+  - from:
+    - source:
+        principals:
+        - cluster.local/ns/app-asterism/sa/asterism-waypoint
+---
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: pfsense-via-waypoint
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: pfsense
+  action: ALLOW
+  rules:
+  - from:
+    - source:
+        principals:
+        - cluster.local/ns/app-asterism/sa/asterism-waypoint
+---
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: unifi-via-waypoint
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: unifi
   action: ALLOW
   rules:
   - from:
