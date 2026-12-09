@@ -1,0 +1,276 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-asterism-auth-proxy
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/component: auth-proxy
+  policyTypes:
+  - Ingress
+  - Egress
+  ingress:
+  - ports:
+    - protocol: TCP
+      port: 4180
+    - protocol: TCP
+      port: 15008
+    from:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: istio-ingress
+      podSelector:
+        matchLabels:
+          gateway.networking.k8s.io/gateway-name: asterism
+  egress:
+  - ports:
+    - protocol: TCP
+      port: 80
+    - protocol: TCP
+      port: 15008
+    to:
+    - podSelector:
+        matchLabels:
+          gateway.networking.k8s.io/gateway-name: asterism-waypoint
+  - ports:
+    - protocol: TCP
+      port: 443
+    - protocol: TCP
+      port: 6443
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-asterism-waypoint
+spec:
+  podSelector:
+    matchLabels:
+      gateway.networking.k8s.io/gateway-name: asterism-waypoint
+  policyTypes:
+  - Ingress
+  - Egress
+  ingress:
+  - ports:
+    - protocol: TCP
+      port: 15008
+    from:
+    - podSelector:
+        matchLabels:
+          app.kubernetes.io/component: auth-proxy
+    - podSelector: &id001
+        matchLabels:
+          app.kubernetes.io/component: shell
+    - podSelector: &id002
+        matchExpressions:
+        - key: app.kubernetes.io/name
+          operator: In
+          values:
+          - cluster
+          - pfsense
+          - unifi
+  egress:
+  - to:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: openshift-dns
+    ports:
+    - protocol: UDP
+      port: 53
+    - protocol: TCP
+      port: 53
+    - protocol: UDP
+      port: 5353
+    - protocol: TCP
+      port: 5353
+  - ports:
+    - protocol: TCP
+      port: 15012
+    to:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: istio-system
+  - ports:
+    - protocol: TCP
+      port: 8080
+    - protocol: TCP
+      port: 8181
+    - protocol: TCP
+      port: 15008
+    to:
+    - podSelector: *id001
+    - podSelector: *id002
+    - podSelector:
+        matchLabels:
+          app.kubernetes.io/component: opa
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-polaris
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/component: shell
+  policyTypes:
+  - Ingress
+  - Egress
+  ingress:
+  - ports:
+    - protocol: TCP
+      port: 8080
+    - protocol: TCP
+      port: 15008
+    from:
+    - podSelector: &id001
+        matchLabels:
+          gateway.networking.k8s.io/gateway-name: asterism-waypoint
+  egress:
+  - ports:
+    - protocol: TCP
+      port: 80
+    - protocol: TCP
+      port: 15008
+    to:
+    - podSelector: *id001
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-asterism-apis
+spec:
+  podSelector:
+    matchExpressions:
+    - key: app.kubernetes.io/name
+      operator: In
+      values:
+      - cluster
+      - pfsense
+      - unifi
+  policyTypes:
+  - Ingress
+  - Egress
+  ingress:
+  - ports:
+    - protocol: TCP
+      port: 8080
+    - protocol: TCP
+      port: 15008
+    from:
+    - podSelector: &id001
+        matchLabels:
+          gateway.networking.k8s.io/gateway-name: asterism-waypoint
+  egress:
+  - ports:
+    - protocol: TCP
+      port: 8181
+    - protocol: TCP
+      port: 15008
+    to:
+    - podSelector: *id001
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-asterism-opa
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/component: opa
+  policyTypes:
+  - Ingress
+  ingress:
+  - ports:
+    - protocol: TCP
+      port: 8181
+    - protocol: TCP
+      port: 15008
+    from:
+    - podSelector:
+        matchLabels:
+          gateway.networking.k8s.io/gateway-name: asterism-waypoint
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-asterism-kubernetes-api
+spec:
+  podSelector:
+    matchExpressions:
+    - key: app.kubernetes.io/name
+      operator: In
+      values:
+      - cluster
+  policyTypes:
+  - Egress
+  egress:
+  - ports:
+    - protocol: TCP
+      port: 443
+    - protocol: TCP
+      port: 6443
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-asterism-configured-integrations
+spec:
+  podSelector:
+    matchExpressions:
+    - key: app.kubernetes.io/name
+      operator: In
+      values:
+      - pfsense
+      - unifi
+  policyTypes:
+  - Egress
+  egress:
+  - {}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-asterism-ambient-probes
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/part-of: asterism
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - ipBlock:
+            cidr: 169.254.7.127/32
+        - ipBlock:
+            cidr: fd16:9254:7127:1337:ffff:ffff:ffff:ffff/128
+      ports:
+        - protocol: TCP
+          port: 4180
+        - protocol: TCP
+          port: 8080
+        - protocol: TCP
+          port: 8181
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-asterism-dns
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/part-of: asterism
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: openshift-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+        - protocol: UDP
+          port: 5353
+        - protocol: TCP
+          port: 5353

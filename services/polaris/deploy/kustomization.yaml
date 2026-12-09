@@ -2,6 +2,7 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: asterism
 resources:
+  - ambient-serviceaccount.yaml
   - ./base/deployment.yaml
   - ./base/service.yaml
   - ./base/runtime-config-configmap.yaml

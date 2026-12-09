@@ -12,9 +12,9 @@ spec:
       labels:
         app.kubernetes.io/name: unifi
         app.kubernetes.io/part-of: asterism
-      annotations:
-        sidecar.istio.io/inject: "true"
+      annotations: {}
     spec:
+      serviceAccountName: unifi
       containers:
         - name: unifi
           image: unifi

@@ -12,8 +12,7 @@ spec:
       labels:
         app.kubernetes.io/name: cluster
         app.kubernetes.io/part-of: asterism
-      annotations:
-        sidecar.istio.io/inject: "true"
+      annotations: {}
     spec:
       serviceAccountName: cluster
       containers:
